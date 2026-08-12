@@ -1,0 +1,120 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+
+model User {
+  user_id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  phone_number     String?
+   role           Role?          @relation(fields: [roleId], references: [role_id])
+  roleId        String?
+  property      Property[]
+  inquiries Inquiry[]
+  isActive Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Role {
+  role_id String @id @default(cuid())
+  role_name EnumUserRole @unique
+  user User[]
+  permissions Permission[]
+  isActive Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Permission {
+  permissionId String   @id @default(cuid())
+  name         String   @unique
+  roles        Role[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+
+model Property {
+  property_id   String         @id @default(cuid())
+  title         String
+  description   String
+  price         Float   
+  city          String
+  locality      String?
+  propertyType  PropertyType
+  listingType   ListingType
+  bedrooms      Int     
+  bathrooms     Int     
+  areaSqft      Float   
+  status        PropertyStatus @default(Active)
+  inquiries Inquiry[]
+  ownerId       String
+  owner         User           @relation(fields: [ownerId], references: [user_id])
+  image PropertyImage[]
+  isActive Boolean             @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  }
+
+model PropertyImage {
+  image_id     String   @id @default(uuid())
+  url          String
+  isPrimary    Boolean  @default(false)
+  displayOrder Int      @default(0)
+  propertyId   String
+  property     Property @relation(fields: [propertyId], references: [property_id], onDelete: Cascade)
+   isActive Boolean             @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+  model Inquiry {
+  inquiry_id  String   @id @default(uuid())
+  message     String
+  propertyId  String
+  property    Property @relation(fields: [propertyId], references: [property_id])
+  senderId    String
+  sender      User     @relation(fields: [senderId], references: [user_id])
+   isActive Boolean             @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt     DateTime       @updatedAt
+  }
+enum EnumUserRole {
+  User
+  Guest
+  Admin
+}
+
+enum PropertyType {
+  Apartment
+  Villa
+  Plot
+  IndependentHouse
+  Commercial
+}
+
+enum ListingType {
+  Sale
+  Rent
+}
+
+enum PropertyStatus {
+  Active
+  Sold
+  Rented
+  Inactive
+}
